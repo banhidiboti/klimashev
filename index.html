@@ -13,6 +13,9 @@
   <link rel="apple-touch-icon" href="Budapest_hev_symbol.svg.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
   <style>
     /* ── Témaszínek ──────────────────────────────── */
     :root {
@@ -428,11 +431,13 @@
 const REFRESH   = 10;
 const H5_BOUNDS = [[47.505, 19.018], [47.678, 19.095]];
 const BASE_URL  = 'https://futar.bkk.hu/api/query/v1/ws/otp/api/where';
-const TILE_URLS = {
-  dark:  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+// OpenFreeMap: ingyenes, kulcs nélküli vektoros csempék (MapLibre)
+const TILE_STYLES = {
+  dark:  'https://tiles.openfreemap.org/styles/dark',
+  light: 'https://tiles.openfreemap.org/styles/positron',
 };
-const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>';
+const TILE_ATTR = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+const makeTileLayer = theme => L.maplibreGL({ style: TILE_STYLES[theme], attribution: TILE_ATTR });
 
 const SPECIAL_CARS = new Set(['1131', '1132']);
 
@@ -504,9 +509,9 @@ function applyTheme(theme, animated) {
   if (tileLayer) {
     if (!animated) {
       map.removeLayer(tileLayer);
-      tileLayer = L.tileLayer(TILE_URLS[theme], { attribution: TILE_ATTR, maxZoom: 19 }).addTo(map);
+      tileLayer = makeTileLayer(theme).addTo(map);
     } else {
-      const newLayer = L.tileLayer(TILE_URLS[theme], { attribution: TILE_ATTR, maxZoom: 19 }).addTo(map);
+      const newLayer = makeTileLayer(theme).addTo(map);
       setTimeout(() => { map.removeLayer(tileLayer); tileLayer = newLayer; }, 400);
     }
   }
@@ -528,7 +533,7 @@ async function apiGet(path, params = {}) {
 // ── Térkép ────────────────────────────────────────
 const map = L.map('map', { zoomControl: true, zoomSnap: 0 }).fitBounds(H5_BOUNDS, { paddingTopLeft: [24, 16], paddingBottomRight: [24, 80] });
 map.setMinZoom(map.getZoom() - 1);
-let tileLayer = L.tileLayer(TILE_URLS[currentTheme], { attribution: TILE_ATTR, maxZoom: 19 }).addTo(map);
+let tileLayer = makeTileLayer(currentTheme).addTo(map);
 // apply saved theme icon without swapping tile layer again
 document.getElementById('theme-btn').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
 document.documentElement.setAttribute('data-theme', currentTheme);

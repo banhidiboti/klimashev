@@ -1,4 +1,4 @@
-const CACHE = 'h5-v13';
+const CACHE = 'h5-v14';
 const SHELL = [
   './',
   './index.html',
@@ -26,6 +26,7 @@ self.addEventListener('fetch', e => {
   if (
     url.hostname === 'futar.bkk.hu' ||
     url.hostname.includes('cartocdn') ||
+    url.hostname.includes('openfreemap') ||
     url.hostname.includes('unpkg') ||
     url.hostname.includes('openstreetmap')
   ) {
